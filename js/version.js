@@ -3,8 +3,12 @@
    Add a new entry at the TOP for every release and bump ulyOS.version.
    ========================================================================== */
 window.ulyOS = window.ulyOS || {};
-ulyOS.version = '1.22.0';
+ulyOS.version = '1.23.0';
 ulyOS.CHANGELOG = [
+  { v: '1.23.0', d: '2026-11-29', n: [
+    'HTML files (.html, .htm, .xhtml) now open as a rendered page instead of raw text. The preview is locked down: scripts, forms, popups and access to ulyOS are all off, so a page cannot reach your vault, and remote scripts and styles stay blocked by the security policy. Plain HTML and CSS display normally',
+    'The preview window has an Edit button, and right-click → Open with Text Editor still opens the source. Web pages show as "HTML web page" in Files',
+  ] },
   { v: '1.22.0', d: '2026-11-04', n: [
     'Keyboard shortcuts for every main function. Ctrl+Shift+F full screen, Ctrl+Shift+A Start menu, Ctrl+Shift+D show desktop, Ctrl+Shift+L lock, Ctrl+Shift+S screenshot; Alt+Shift+Up / Down / Left / Right maximize, minimize and snap the window, Alt+Shift+Q closes it, Alt+[ and Alt+] switch windows; Alt+Shift+F / S / T / G / K / B / A / J open Files, Settings, Task Manager, Gemini Live, Speak, Beam, App Store and Jarvis; Alt+Shift+D flips dark / light',
     'Press F1, ? or Ctrl+/ for the shortcut cheat sheet (also Help → Keyboard shortcuts). Menu-bar items show their keys. The bundled apps pass shortcuts through, so they work while an app has the focus',

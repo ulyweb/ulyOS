@@ -242,10 +242,11 @@
   }
 
   /* ---------------- File typing ---------------- */
-  const TEXT_EXT = new Set('txt md markdown json js mjs ts css html htm xml csv tsv log ini cfg conf yml yaml toml py sh bash rb go rs java c h cpp hpp cs php sql svg env gitignore lua tex rtf bat'.split(' '));
+  const TEXT_EXT = new Set('txt md markdown json js mjs ts css html htm xhtml xml csv tsv log ini cfg conf yml yaml toml py sh bash rb go rs java c h cpp hpp cs php sql svg env gitignore lua tex rtf bat'.split(' '));
   const IMG_EXT = new Set('png jpg jpeg gif webp bmp ico avif svg'.split(' '));
   const AUD_EXT = new Set('mp3 wav ogg flac m4a aac opus'.split(' '));
   const VID_EXT = new Set('mp4 webm mov mkv ogv m4v'.split(' '));
+  const WEB_EXT = new Set('html htm xhtml'.split(' '));
   function kindOf(name, isDir) {
     if (isDir) return 'folder';
     const e = extOf(name);
@@ -254,11 +255,12 @@
     if (AUD_EXT.has(e)) return 'audio';
     if (VID_EXT.has(e)) return 'video';
     if (e === 'pdf') return 'pdf';
+    if (WEB_EXT.has(e)) return 'web';
     if (TEXT_EXT.has(e)) return 'text';
     return 'file';
   }
-  const KIND_ICON = { folder: 'folder', image: 'image', audio: 'music', video: 'video', pdf: 'file', text: 'text', file: 'file', locked: 'lock' };
-  const KIND_LABEL = { folder: 'Folder', image: 'Image', audio: 'Audio', video: 'Video', pdf: 'PDF document', text: 'Text file', file: 'File', locked: 'Encrypted file' };
+  const KIND_ICON = { folder: 'folder', image: 'image', audio: 'music', video: 'video', pdf: 'file', web: 'globe', text: 'text', file: 'file', locked: 'lock' };
+  const KIND_LABEL = { folder: 'Folder', image: 'Image', audio: 'Audio', video: 'Video', pdf: 'PDF document', web: 'Web page', text: 'Text file', file: 'File', locked: 'Encrypted file' };
 
   async function looksBinary(file) {
     const buf = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
@@ -383,19 +385,26 @@
   /* ==========================================================================
      Media / PDF viewer
      ========================================================================== */
-  async function openViewer(handle, kind, pathLabel) {
+  /* HTML files are shown by a locked-down preview: the iframe sandbox has NO permissions (no scripts, no forms,
+     no popups, no same-origin), so the page cannot read the vault or touch ulyOS, and the inherited CSP blocks
+     remote scripts and styles too. Use "Open with Text Editor" (or the Edit button) to change the source. */
+  async function openViewer(handle, kind, pathLabel, onEdit) {
     const file = await readFile(handle);
-    const url = URL.createObjectURL(file);
+    const shown = kind === 'web' ? new Blob([file], { type: 'text/html;charset=utf-8' }) : file;
+    const url = URL.createObjectURL(shown);
     let body;
     if (kind === 'image') body = h('img', { class: 'vw-img', src: url, alt: file.name, draggable: false });
     else if (kind === 'audio') body = h('div', { class: 'vw-audio' }, h('div', { class: 'vw-ico', html: icon('music', 56) }), h('div', { text: file.name }), h('audio', { src: url, controls: true, autoplay: true }));
     else if (kind === 'video') body = h('video', { class: 'vw-video', src: url, controls: true, autoplay: true });
+    else if (kind === 'web') body = h('iframe', { class: 'vw-web', sandbox: '', referrerpolicy: 'no-referrer', title: file.name, src: url });
     else body = h('iframe', { class: 'vw-pdf', src: url, title: file.name });
     WM.open({
       appId: 'viewer', key: pathLabel, singleton: true, title: file.name, icon: icon(KIND_ICON[kind], 16),
       width: kind === 'audio' ? 460 : 760, height: kind === 'audio' ? 300 : 540, mem: kind === 'video' ? 60 : 26,
       onClose: () => URL.revokeObjectURL(url),
-      render: () => h('div', { class: 'vw' }, body, h('div', { class: 'vw-bar mono', text: file.name + ' · ' + fmtBytes(file.size) })),
+      render: () => h('div', { class: 'vw' }, body, h('div', { class: 'vw-bar mono' },
+        h('span', { text: file.name + ' · ' + fmtBytes(file.size) + (kind === 'web' ? ' · preview (scripts off)' : '') }),
+        kind === 'web' && onEdit ? h('button', { class: 'btn sm', html: icon('text', 13) + ' Edit', onclick: onEdit }) : null)),
     });
   }
 
@@ -732,7 +741,7 @@
       if (e.kind === 'locked') return this.decrypt(e);
       const label = this.rootId + ':' + [this.pathLabel, e.name].filter(Boolean).join('/');
       try {
-        if (['image', 'audio', 'video', 'pdf'].includes(e.kind)) { await openViewer(e.handle, e.kind, label); ulyOS.audit("Opened '" + e.name + "' in viewer", 'info'); return; }
+        if (['image', 'audio', 'video', 'pdf', 'web'].includes(e.kind)) { await openViewer(e.handle, e.kind, label, () => this.openText(e)); ulyOS.audit("Opened '" + e.name + "' in viewer", 'info'); return; }
         if (e.kind === 'file') {
           const f = await readFile(e.handle);
           if (await looksBinary(f)) { ui.toast("'" + e.name + "' is a binary file — use Download to save a copy", { type: 'info' }); return; }

@@ -256,3 +256,13 @@ test('widgets stay pinned to the edge they were placed against, return when the 
   expect(noOverlap(await rects(page))).toEqual([]);
   expect(problems).toEqual([]);
 });
+
+test('the version number is shown on the sign-in screen and on the lock screen', async ({ page }) => {
+  await createProfile(page, 'Ver');
+  const v = await page.evaluate(() => ulyOS.version);
+  await page.evaluate(() => ulyOS.security.lock('test'));
+  await expect(page.locator('.auth-foot .auth-ver')).toContainText('ulyOS v' + v);   // lock screen
+  await page.goto('/index.html');
+  await page.waitForSelector('.auth-card');
+  await expect(page.locator('.auth-foot .auth-ver')).toContainText('ulyOS v' + v);   // sign-in / profile picker
+});

@@ -3,8 +3,11 @@
    Add a new entry at the TOP for every release and bump ulyOS.version.
    ========================================================================== */
 window.ulyOS = window.ulyOS || {};
-ulyOS.version = '1.23.0';
+ulyOS.version = '1.23.1';
 ulyOS.CHANGELOG = [
+  { v: '1.23.1', d: '2026-11-29', n: [
+    'The version number now shows at the bottom of the sign-in, profile picker, create-profile and lock screens, so you can see which build you are running before you sign in',
+  ] },
   { v: '1.23.0', d: '2026-11-29', n: [
     'HTML files (.html, .htm, .xhtml) now open as a rendered page instead of raw text. The preview is locked down: scripts, forms, popups and access to ulyOS are all off, so a page cannot reach your vault, and remote scripts and styles stay blocked by the security policy. Plain HTML and CSS display normally',
     'The preview window has an Edit button, and right-click → Open with Text Editor still opens the source. Web pages show as "HTML web page" in Files',

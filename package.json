@@ -1,6 +1,6 @@
 {
   "name": "ulyos",
-  "version": "1.23.0",
+  "version": "1.23.1",
   "private": true,
   "description": "ulyOS — self-hosted browser OS (no build step; this file only exists for the test tooling)",
   "scripts": {

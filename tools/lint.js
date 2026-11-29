@@ -14,7 +14,24 @@ for (const f of files.filter((f) => /\.(js)$/.test(f) && !f.startsWith('tests/')
 }
 
 // 2. no inline script / handler / unsafe-inline for scripts in any served HTML
-for (const f of files.filter((f) => f.endsWith('.html') && !f.startsWith('tools/app-sources/'))) {
+// The ONE exception: the script-enabled HTML preview page. It must allow page scripts, so instead of the usual rule it is
+// held to compensating controls: no network paths in its policy, a guard that makes it refuse to run outside an
+// opaque-origin sandbox, and ulyOS must never frame it with allow-same-origin.
+const SANDBOX_PAGE = 'sandbox/preview.html';
+if (files.includes(SANDBOX_PAGE)) {
+  const html = rd(SANDBOX_PAGE), js = files.includes('sandbox/preview.js') ? rd('sandbox/preview.js') : '';
+  const csp = (html.match(/Content-Security-Policy"\s+content="([^"]*)"/) || [])[1] || '';
+  for (const need of ["default-src 'none'", "connect-src data: blob:", "frame-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"]) if (!csp.includes(need)) fail.push(SANDBOX_PAGE + ": policy must contain " + need);
+  for (const dir of ['script-src', 'connect-src', 'img-src', 'media-src', 'font-src', 'worker-src', 'style-src']) {
+    const v = (csp.match(new RegExp('(?:^|;)\\s*' + dir + '\\s+([^;]*)')) || [])[1] || '';
+    if (/https?:|\*|ws:|wss:/.test(v)) fail.push(SANDBOX_PAGE + ': ' + dir + ' must not allow any network source');
+  }
+  if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html) || /\son[a-z]+=["']/.test(html)) fail.push(SANDBOX_PAGE + ': must contain no inline script or handler of its own');
+  if (!js.includes("self.origin === 'null'") || !js.includes('window.parent !== window')) fail.push('sandbox/preview.js: must refuse to render unless it is in an opaque-origin sandboxed frame');
+  if (/\beval\(|new Function\(/.test(js)) fail.push('sandbox/preview.js: no eval / Function');
+  for (const f of files.filter((f) => /^js\/.*\.js$/.test(f))) for (const line of rd(f).split('\n')) if (line.includes('sandbox/preview.html') && /allow-same-origin/.test(line)) fail.push(f + ': the script-enabled preview must never be framed with allow-same-origin');
+}
+for (const f of files.filter((f) => f.endsWith('.html') && !f.startsWith('tools/app-sources/') && f !== SANDBOX_PAGE)) {
   const html = rd(f);
   const csp = (html.match(/Content-Security-Policy"\s+content="([^"]*)"/) || [])[1] || '';
   if (!csp) fail.push(f + ': no Content-Security-Policy');

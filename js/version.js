@@ -3,8 +3,13 @@
    Add a new entry at the TOP for every release and bump ulyOS.version.
    ========================================================================== */
 window.ulyOS = window.ulyOS || {};
-ulyOS.version = '1.23.1';
+ulyOS.version = '1.24.0';
 ulyOS.CHANGELOG = [
+  { v: '1.24.0', d: '2026-11-29', n: [
+    'HTML preview: new Enable scripts… button for pages that need JavaScript (apps, calculators, single-file tools). You are warned every time and it is never remembered. The page runs in an isolated frame: it cannot read ulyOS, your vault or files, cannot use the network, and its storage is in memory only (use the page\'s own export or download to keep data). WebCrypto, workers and downloads work. Turn scripts off returns to the safe preview',
+    'Security policy: one new page, sandbox/preview.html, is allowed to run page scripts, and only inside an opaque-origin sandbox it checks for itself. Lint and tests hold it to no network sources, the sandbox guard and never being framed with same-origin access. Documented in SECURITY.md',
+    'Dialog messages now keep their line breaks',
+  ] },
   { v: '1.23.1', d: '2026-11-29', n: [
     'The version number now shows at the bottom of the sign-in, profile picker, create-profile and lock screens, so you can see which build you are running before you sign in',
   ] },

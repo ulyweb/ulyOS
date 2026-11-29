@@ -84,3 +84,27 @@ test('files saved before automatic encryption are encrypted on the next sign-in'
   expect(await page.evaluate(async () => await (await ulyOS.FS.readSandboxFile('Documents/legacy.txt')).text())).toBe('TOP-SECRET-LEGACY');
   void id;
 });
+
+test('.html files open as a sandboxed preview (scripts off), with an Edit button for the source', async ({ page }) => {
+  const problems = watch(page);
+  await createProfile(page, 'Files');
+  const html = '<h1 id="hi">Hello page</h1><p style="color:red">styled</p><script>document.getElementById("hi").textContent="SCRIPT RAN";try{top.document.title="pwned"}catch(e){}</script>';
+  await page.evaluate((html) => ulyOS.FS.writeSandboxFile('Documents/page.html', new Blob([html])), html);
+  await page.evaluate(() => ulyOS.FS.open({ path: ['Documents'] }));
+  await page.waitForSelector('.fm');
+  await expect(page.locator('.fm')).toContainText('HTML web page');
+  await page.locator('.fm [data-name="page.html"]').dblclick();
+  const frame = page.locator('iframe.vw-web');
+  await expect(frame).toBeVisible();
+  // fully locked-down sandbox: no allow-scripts, no allow-same-origin
+  expect(await frame.getAttribute('sandbox')).toBe('');
+  const inner = page.frameLocator('iframe.vw-web');
+  await expect(inner.locator('#hi')).toHaveText('Hello page');   // rendered as HTML, and the script did not run
+  await expect(inner.locator('p')).toHaveCSS('color', 'rgb(255, 0, 0)');
+  expect(await page.title()).not.toBe('pwned');
+  await expect(page.locator('.vw-bar')).toContainText('scripts off');
+  // the Edit button opens the same file in the text editor
+  await page.locator('.vw-bar button', { hasText: 'Edit' }).click();
+  await expect(page.locator('.ed textarea')).toHaveValue(html);
+  expect(problems.filter((p) => !/Content Security Policy|script-src|Blocked script|sandbox/i.test(String(p)))).toEqual([]);
+});

@@ -471,7 +471,7 @@ body:not(.authed) #menubar, body.locked #menubar { visibility: hidden; }
 .c-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .fn { overflow: hidden; text-overflow: ellipsis; }
 .fi { display: grid; place-items: center; color: var(--muted); flex: none; }
-.fi.folder { color: var(--accent); } .fi.image { color: #5eead4; } .fi.audio { color: #fb7185; } .fi.video { color: #a78bfa; } .fi.text { color: #e5e5e5; }
+.fi.folder { color: var(--accent); } .fi.image { color: #5eead4; } .fi.audio { color: #fb7185; } .fi.video { color: #a78bfa; } .fi.text { color: #e5e5e5; } .fi.web { color: #60a5fa; }
 .fm-empty { padding: 40px 20px; text-align: center; color: var(--faint); }
 .fm-drop { display: none; position: absolute; inset: 8px; z-index: 5; place-items: center; border: 2px dashed rgba(var(--accent-rgb), .7); border-radius: 14px; background: rgba(var(--panel-rgb), .85); color: var(--accent); font-size: calc(15px * var(--fscale, 1)); pointer-events: none; }
 .fm-drop.on { display: grid; }
@@ -494,10 +494,11 @@ body:not(.authed) #menubar, body.locked #menubar { visibility: hidden; }
 .ed-status { flex: none; display: flex; gap: 16px; padding: 5px 14px; border-top: 1px solid var(--border); font-size: calc(11.5px * var(--fscale, 1)); color: var(--muted); }
 .ed-state.dirty { color: var(--warn); }
 .vw { flex: 1; display: flex; flex-direction: column; min-height: 0; background: rgba(var(--shade-rgb), .35); }
-.vw-img, .vw-video, .vw-pdf { flex: 1; min-height: 0; width: 100%; object-fit: contain; border: 0; background: transparent; }
+.vw-img, .vw-video, .vw-pdf, .vw-web { flex: 1; min-height: 0; width: 100%; object-fit: contain; border: 0; background: transparent; }
 .vw-audio { flex: 1; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; color: var(--muted); }
 .vw-ico { color: var(--accent); }
-.vw-bar { flex: none; padding: 6px 14px; font-size: calc(11.5px * var(--fscale, 1)); color: var(--muted); border-top: 1px solid var(--border); }
+.vw-web { background: #fff; }
+.vw-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 14px; font-size: calc(11.5px * var(--fscale, 1)); color: var(--muted); border-top: 1px solid var(--border); }
 
 /* ==========================================================================
    Settings

@@ -663,7 +663,7 @@
     document.body.classList.add('auth-open');
     const card = h('div', { class: 'auth-card' }, view);
     el.replaceChildren(h('div', { class: 'auth-brand' }, h('span', { class: 'auth-logo', html: '<svg viewBox="0 0 80 80" width="28" height="28"><circle cx="40" cy="40" r="28" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="5" fill="currentColor"/></svg>' }), h('span', { text: 'uly' }), h('b', { text: 'OS' })), card,
-      h('div', { class: 'auth-foot' }, hasCrypto ? 'PBKDF2-SHA256 · AES-256-GCM · passkeys · everything stays on this device' : '⚠ Secure context required (HTTPS or localhost) — encryption unavailable',
+      h('div', { class: 'auth-foot' }, h('div', { class: 'auth-ver', text: 'ulyOS v' + (ulyOS.version || '?') + ' · ' + (ulyOS.config && ulyOS.config.OFFLINE ? 'offline build' : 'online build') }), hasCrypto ? 'PBKDF2-SHA256 · AES-256-GCM · passkeys · everything stays on this device' : '⚠ Secure context required (HTTPS or localhost) — encryption unavailable',
         ulyOS.admin && ulyOS.admin.enabled() ? [h('span', { class: 'sep', text: ' | ' }), h('a', { href: '#', class: 'footlink', text: 'Contact Admin', onclick: (e) => { e.preventDefault(); ulyOS.admin.contact(); } })] : null));
     const f = card.querySelector('input:not([type=hidden]),button.primary');
     setTimeout(() => f && f.focus && f.focus(), 40);

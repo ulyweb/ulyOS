@@ -538,6 +538,7 @@ body.locked #desktop, body.locked #windows, body.locked #taskbar, body.locked #s
 .auth-card > * { width: 100%; }
 .auth-title { margin: 0; text-align: center; font-size: calc(26px * var(--fscale, 1)); font-weight: 500; letter-spacing: -.01em; }
 .auth-sub { margin: 8px 0 22px; text-align: center; color: var(--muted); line-height: 1.55; }
+.auth-ver { margin-bottom: 4px; color: var(--muted); }
 .auth-foot { font: calc(11px * var(--fscale, 1)) var(--mono); color: var(--faint); text-align: center; }
 .prof-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
 .prof { width: 150px; padding: 18px 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); transition: transform .2s var(--ease), background .2s, border-color .2s; }

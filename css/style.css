@@ -354,7 +354,7 @@ body:not(.authed) #menubar, body.locked #menubar { visibility: hidden; }
 @keyframes fade-in { from { opacity: 0; } }
 .modal { max-height: 92vh; overflow: auto; width: min(420px, 92vw); padding: 22px; border-radius: 16px; background: rgba(var(--panel-rgb), .94); border: 1px solid var(--border-strong); box-shadow: 0 40px 100px rgba(0, 0, 0, .8); animation: win-in .25s var(--ease) both; }
 .modal-title { margin: 0 0 6px; font-size: calc(15px * var(--fscale, 1)); font-weight: 600; }
-.modal-msg { margin: 0 0 14px; color: var(--muted); line-height: 1.55; }
+.modal-msg { margin: 0 0 14px; color: var(--muted); line-height: 1.55; white-space: pre-line; }
 .field { display: block; margin-bottom: 12px; }
 .field-label { display: block; margin-bottom: 5px; font-size: calc(11px * var(--fscale, 1)); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
 .modal-err { min-height: 18px; margin-bottom: 4px; color: var(--err); font-size: calc(12px * var(--fscale, 1)); }
@@ -498,6 +498,8 @@ body:not(.authed) #menubar, body.locked #menubar { visibility: hidden; }
 .vw-audio { flex: 1; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; color: var(--muted); }
 .vw-ico { color: var(--accent); }
 .vw-web { background: #fff; }
+.vw-stage { flex: 1; min-height: 0; display: flex; }
+.vw-bar .vw-note { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vw-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 14px; font-size: calc(11.5px * var(--fscale, 1)); color: var(--muted); border-top: 1px solid var(--border); }
 
 /* ==========================================================================

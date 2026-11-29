@@ -106,5 +106,6 @@ test('every file the page or an app loads is listed for the offline package', as
   };
   scan('index.html', '.');
   for (const a of ['trustvault', 'qrseal', 'systemvault', 'cryptocompass']) { need.add('apps/' + a + '.html'); scan('apps/' + a + '.html', 'apps'); }
+  need.add('sandbox/preview.html'); scan('sandbox/preview.html', 'sandbox');   // script-enabled HTML preview (loaded by Files)
   for (const f of need) expect(listed.has(f), f + ' missing from ulyOS.config.FILES').toBe(true);
 });

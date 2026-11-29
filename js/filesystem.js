@@ -385,26 +385,63 @@
   /* ==========================================================================
      Media / PDF viewer
      ========================================================================== */
-  /* HTML files are shown by a locked-down preview: the iframe sandbox has NO permissions (no scripts, no forms,
-     no popups, no same-origin), so the page cannot read the vault or touch ulyOS, and the inherited CSP blocks
-     remote scripts and styles too. Use "Open with Text Editor" (or the Edit button) to change the source. */
+  /* HTML files open in a locked-down preview: the iframe sandbox has NO permissions (no scripts, no forms, no popups,
+     no same-origin), so the page cannot read the vault or touch ulyOS, and the inherited CSP blocks remote scripts and
+     styles too. "Enable scripts…" (asked every time, never remembered) reloads the page in sandbox/preview.html: still
+     an opaque-origin frame that cannot reach ulyOS, with a policy that blocks the network, but scripts run. Use
+     "Open with Text Editor" (or the Edit button) to change the source. */
+  const SCRIPT_WARNING = 'The page will run its own scripts inside an isolated frame. It cannot read your files, your vault or anything in ulyOS, and it cannot use the network. It cannot save data between sessions either: browser storage is kept in memory only, so use the page\'s own export or download to keep anything.\n\nLike any web page, it can still see what you type into it and could try to send that to a website by navigating away. Only enable scripts for files you trust.';
   async function openViewer(handle, kind, pathLabel, onEdit) {
     const file = await readFile(handle);
     const shown = kind === 'web' ? new Blob([file], { type: 'text/html;charset=utf-8' }) : file;
     const url = URL.createObjectURL(shown);
-    let body;
+    let body, webBar = null, cleanup = () => {};
     if (kind === 'image') body = h('img', { class: 'vw-img', src: url, alt: file.name, draggable: false });
     else if (kind === 'audio') body = h('div', { class: 'vw-audio' }, h('div', { class: 'vw-ico', html: icon('music', 56) }), h('div', { text: file.name }), h('audio', { src: url, controls: true, autoplay: true }));
     else if (kind === 'video') body = h('video', { class: 'vw-video', src: url, controls: true, autoplay: true });
-    else if (kind === 'web') body = h('iframe', { class: 'vw-web', sandbox: '', referrerpolicy: 'no-referrer', title: file.name, src: url });
+    else if (kind === 'web') {
+      const stage = h('div', { class: 'vw-stage' });
+      const note = h('span', { class: 'vw-note' });
+      const toggle = h('button', { class: 'btn sm' });
+      let listener = null;
+      const stopListener = () => { if (listener) { window.removeEventListener('message', listener); listener = null; } };
+      cleanup = stopListener;
+      const showSafe = () => {
+        stopListener();
+        stage.replaceChildren(h('iframe', { class: 'vw-web', sandbox: '', referrerpolicy: 'no-referrer', title: file.name, src: url }));
+        note.textContent = file.name + ' · ' + fmtBytes(file.size) + ' · preview (scripts off)';
+        toggle.className = 'btn sm'; toggle.innerHTML = icon('play', 13) + ' Enable scripts…'; toggle.onclick = enable;
+      };
+      const showLive = async () => {
+        stopListener();
+        const text = await file.text();
+        // the sandbox list deliberately omits same-origin access: the frame gets an opaque origin and cannot reach ulyOS
+        const fr = h('iframe', { class: 'vw-web', sandbox: 'allow-scripts allow-modals allow-downloads', allow: 'clipboard-write', referrerpolicy: 'no-referrer', title: file.name, src: 'sandbox/preview.html' });
+        listener = (ev) => {
+          if (ev.source !== fr.contentWindow || !ev.data || ev.data.type !== 'ulyos-preview-ready') return;
+          stopListener();
+          fr.contentWindow.postMessage({ type: 'ulyos-preview', html: text }, '*');
+        };
+        window.addEventListener('message', listener);
+        stage.replaceChildren(fr);
+        note.textContent = file.name + ' · ' + fmtBytes(file.size) + ' · scripts ON (isolated)';
+        toggle.className = 'btn sm danger'; toggle.innerHTML = icon('stop', 13) + ' Turn scripts off'; toggle.onclick = showSafe;
+      };
+      const enable = async () => {
+        if (!(await ui.confirm({ title: 'Run this page\'s scripts?', message: SCRIPT_WARNING, okText: 'Enable scripts', danger: true }))) return;
+        ulyOS.audit("Scripts enabled in HTML preview of '" + file.name + "'", 'warn');
+        try { await showLive(); } catch (err) { ui.toast(err.message, { type: 'err' }); showSafe(); }
+      };
+      showSafe();
+      body = stage;
+      webBar = [note, toggle, onEdit ? h('button', { class: 'btn sm', html: icon('text', 13) + ' Edit', onclick: onEdit }) : null];
+    }
     else body = h('iframe', { class: 'vw-pdf', src: url, title: file.name });
     WM.open({
       appId: 'viewer', key: pathLabel, singleton: true, title: file.name, icon: icon(KIND_ICON[kind], 16),
       width: kind === 'audio' ? 460 : 760, height: kind === 'audio' ? 300 : 540, mem: kind === 'video' ? 60 : 26,
-      onClose: () => URL.revokeObjectURL(url),
-      render: () => h('div', { class: 'vw' }, body, h('div', { class: 'vw-bar mono' },
-        h('span', { text: file.name + ' · ' + fmtBytes(file.size) + (kind === 'web' ? ' · preview (scripts off)' : '') }),
-        kind === 'web' && onEdit ? h('button', { class: 'btn sm', html: icon('text', 13) + ' Edit', onclick: onEdit }) : null)),
+      onClose: () => { cleanup(); URL.revokeObjectURL(url); },
+      render: () => h('div', { class: 'vw' }, body, h('div', { class: 'vw-bar mono' }, webBar || h('span', { text: file.name + ' · ' + fmtBytes(file.size) }))),
     });
   }
 

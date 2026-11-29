@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ulyOS script-enabled HTML preview. This is the ONLY served page allowed to run inline scripts (tools/lint.js
+     has a narrow, checked exemption for it). It is safe only because ulyOS always loads it in an iframe with
+     sandbox="allow-scripts" and NO allow-same-origin, which gives it an opaque origin: it cannot read ulyOS
+     storage, the vault or the parent page. preview.js refuses to render unless that is true.
+     The policy below blocks every network path a script could use (fetch, images, fonts, frames, forms, remote
+     scripts); only data:/blob: URLs work. It cannot stop a page from navigating its own frame, so the preview is
+     for files you trust. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src data: blob:; worker-src blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'">
+<title>ulyOS preview</title>
+</head>
+<body style="margin:0;font:14px system-ui,sans-serif;color:#555">
+<script src="preview.js"></script>
+</body>
+</html>
